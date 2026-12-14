@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Print Preprocessor</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 16px; background: #f5f5f7; color: #1d1d1f; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; border: 1px solid #d7d7dc; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  button { background: #0a66ff; color: #fff; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+  button.secondary { background: #e5e5ea; color: #1d1d1f; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #f7f7fa; padding: 12px; border-radius: 8px; max-height: 55vh; overflow: auto; }
+  img { max-width: 100%; border-radius: 8px; }
+  @media print { .no-print { display: none; } body { background: #fff; padding: 0; } .card { border: 0; } }
+</style>
+</head>
+<body>
+<div class="card no-print">
+  <strong>Print Preprocessor (÷ Cloud)</strong>
+  <div id="meta" style="font-size:12px;color:#6e6e73;margin-top:4px;">Ready</div>
+  <div class="row">
+    <input type="file" id="picker" />
+    <button onclick="window.print()">Print / Save PDF</button>
+    <button class="secondary" onclick="clearPreview()">Clear</button>
+  </div>
+</div>
+<div class="card" id="preview"><span style="color:#6e6e73;">Select or load a document/image to preview.</span></div>
+<script>
+const preview = document.getElementById('preview');
+const meta = document.getElementById('meta');
+document.getElementById('picker').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  loadFileObj(f);
+});
+function loadFileObj(f) {
+  meta.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+  if (f.type.startsWith('image/')) {
+    const r = new FileReader();
+    r.onload = () => { preview.innerHTML = '<img src="' + r.result + '" />'; };
+    r.readAsDataURL(f);
+  } else {
+    const r = new FileReader();
+    r.onload = () => {
+      const pre = document.createElement('pre');
+      pre.textContent = r.result || '';
+      preview.innerHTML = '';
+      preview.appendChild(pre);
+    };
+    r.readAsText(f);
+  }
+}
+function clearPreview() {
+  preview.innerHTML = '<span style="color:#6e6e73;">Cleared.</span>';
+  meta.textContent = 'Ready';
+}
+window.loadAndroidFileFromBase64 = function(name, mime, b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const blob = new Blob([bytes], { type: mime || 'application/octet-stream' });
+  blob.name = name;
+  loadFileObj(blob);
+};
+</script>
+</body>
+</html>
